@@ -1,0 +1,32 @@
+# uVideo / Video Factory
+
+uVideo is a local Python project for generating vertical 1080x1920 videos from
+text. The current baseline renders one text file into a debug-friendly MP4 using
+MoviePy v2, Pillow, NumPy, FFmpeg, and the `libx264` codec.
+
+## Current Baseline
+
+- Input text: `input/texts/001.txt`
+- Preview image: `output/preview_frame.png`
+- Final video: `output/uvideo_text_modes.mp4`
+- Default codec: `libx264`
+- NVENC: intentionally not used
+- Python: 3.13.14
+
+## Setup
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+```
+
+## Run
+
+```powershell
+.\.venv\Scripts\python.exe app.py
+```
+
+## License
+
+This project is proprietary and source-available for review only. See
+`LICENSE.md`.

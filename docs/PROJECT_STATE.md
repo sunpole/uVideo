@@ -1,81 +1,75 @@
-# uVideo / Video Factory — текущее состояние
+# uVideo / Video Factory - Project State
 
-Дата фиксации: 2026-07-08
+Captured: 2026-07-08
 
-## Назначение
+## Status
 
-uVideo — локальный Python-проект для генерации вертикальных видео 1080x1920
-из текста. Текущая версия берёт текст из `input/texts/001.txt`, рисует кадры
-через Pillow, собирает MP4 через MoviePy v2/FFmpeg и сохраняет результат в
-`output/`.
+uVideo is a local Python text-to-video renderer. The current development branch
+is `feature/central-config-layers-preview`, created from `main` after the
+`v0.4.0` modular baseline release.
 
-## Архитектура
+This branch prepares v0.5.0. It is not merged into `main`.
+v0.5.0 remains a local single-project renderer; batch rendering, GUI, EXE
+packaging, and Android export are outside this PR.
 
-Проект переведён из монолитного `app.py` в модульный пакет `uvideo/`.
+## Version Baselines
 
-- `app.py` — короткая точка входа.
-- `app_v0_3_monolith_backup.py` — резервная копия рабочей монолитной версии.
-- `uvideo/config.py` — все пользовательские настройки.
-- `uvideo/paths.py` — пути проекта.
-- `uvideo/render/video_writer.py` — главный сценарий рендера.
+- `v0.3.0` - preserved monolithic baseline.
+- `v0.4.0` - modular baseline merged to `main` and released.
+- `0.5.0-dev` - central config, validation, layers, preview mode, and fade
+  settings on the feature branch.
 
-Baseline монолита сохранён как тег и релиз `v0.3.0`. Ветка
-`feature/moduling` содержит модульный рефакторинг без намеренного изменения
-визуального поведения.
-
-## Окружение
+## Runtime Environment
 
 - Python: 3.13.14
-- MoviePy: 2.2.1
+- MoviePy: 2.2.1 in `requirements.txt`
 - NumPy: 2.2.6
 - Pillow: 11.3.0
 - python-dotenv: 1.2.2
-- FFmpeg: 8.1.2
-- Кодек: `libx264`
-- NVENC: не используется
+- FFmpeg: used through MoviePy
+- Default codec: `libx264`
+- NVENC: intentionally unused by the production renderer
 
-`requirements.txt`:
+## Architecture
 
-```txt
-moviepy==2.2.1
-numpy==2.2.6
-pillow==11.3.0
-python-dotenv==1.2.2
-```
+- `app.py` remains the CLI entry point and calls `render_video()`.
+- `uvideo/config.py` is the central user-editable settings file.
+- `uvideo/config_validation.py` validates config before rendering.
+- `uvideo/paths.py` derives all project paths from config names.
+- `uvideo/render/video_writer.py` orchestrates text loading, transform, font
+  loading, duration, preview/video output, audio, logging, and summary.
+- `uvideo/render/frame_renderer.py` composes frames from background, middle
+  layer, debug overlays, text layer, and fade effects.
 
-## Текущий запуск
+## Default Outputs
 
-```powershell
-.\.venv\Scripts\python.exe app.py
-```
+With `RENDER_MODE = "video"`:
 
-Результаты:
+- `output/uvideo_text_modes.mp4`
+- `logs/render.log`
 
-- PNG preview: `output/preview_frame.png`
-- MP4 video: `output/uvideo_text_modes.mp4`
-- Render log: `logs/render.log`
+With `RENDER_MODE = "preview"` or `"both"`:
 
-## Проверки после модулинга
+- `output/preview_frame.png`
 
-Выполнены команды:
+## v0.5.0 Additions
 
-```powershell
-.\.venv\Scripts\python.exe -m compileall app.py uvideo
-.\.venv\Scripts\python.exe -c "from uvideo.render.video_writer import render_video; print('IMPORT OK')"
-.\.venv\Scripts\python.exe app.py
-```
+- `PROJECT_VERSION = "0.5.0"`.
+- `RENDER_MODE`: `video`, `preview`, `both`.
+- `PREVIEW_SECOND` and `PREVIEW_OUTPUT_NAME`.
+- `TEXT_TRANSFORM`: `none`, `upper`, `lower`, `title`, `sentence`.
+- `TEXT_HORIZONTAL_ALIGN`: `left`, `center`, `right`, `justify`.
+- `TEXT_VERTICAL_ALIGN`: `top`, `center`, `bottom`.
+- `TEXT_OPACITY`, `TEXT_STROKE_ENABLED`, `TEXT_STROKE_OPACITY`.
+- `BACKGROUND_LAYER_MODE`: `color`, `image`, `video`.
+- Solid middle overlay layer between background and text, disabled by default
+  to preserve baseline pixels.
+- Safe video fade through frame darkening.
+- Text fade through opacity multiplier.
+- Audio loop and fade through MoviePy v2 audio effects when available.
 
-Результат:
+## Git Hygiene
 
-- `compileall` — прошёл.
-- Импорт `render_video` — прошёл.
-- Полный рендер — прошёл.
-- `app.py` — 7 строк, большой логики не содержит.
-- Новый preview пиксельно идентичен baseline preview: `max_channel_diff=0`.
-- Видео: 1080x1920, 24 fps, длительность около 17.21 сек.
-
-## Лицензия
-
-Проект опубликован как public source-available repository, но лицензия
-proprietary: использование, копирование, распространение и коммерческая
-эксплуатация без письменного разрешения правообладателя запрещены.
+The public repository excludes runtime outputs, logs, caches, virtual
+environment files, release archives, and local task documents such as
+`docs/04_CODEX_WORK.md`, `docs/05_CODEX_WORK.md`, and `docs/06_CODEX_WORK.md`.

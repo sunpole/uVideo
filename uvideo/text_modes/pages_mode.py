@@ -12,6 +12,7 @@ def render_pages_text(
     pages: list[list[str]],
     text_font: ImageFont.FreeTypeFont,
     label_font: ImageFont.FreeTypeFont,
+    opacity_multiplier: float = 1.0,
 ) -> None:
     """Render the current text page for timestamp t."""
     total_pages = max(1, len(pages))
@@ -24,6 +25,7 @@ def render_pages_text(
         pages[page_index],
         text_font,
         center=True,
+        opacity_multiplier=opacity_multiplier,
     )
 
     draw_page_number(img, page_index, total_pages, label_font)

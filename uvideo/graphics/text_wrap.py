@@ -4,13 +4,18 @@ from typing import TypedDict
 
 from PIL import ImageDraw, ImageFont
 
-from uvideo.config import TEXT_LINE_GAP, TEXT_STROKE_WIDTH
+from uvideo.config import TEXT_LINE_GAP, TEXT_STROKE_ENABLED, TEXT_STROKE_WIDTH
 
 
 class LineMetric(TypedDict):
     bbox: tuple[int, int, int, int]
     width: int
     height: int
+
+
+def get_effective_stroke_width() -> int:
+    """Return stroke width only when stroke rendering is enabled."""
+    return TEXT_STROKE_WIDTH if TEXT_STROKE_ENABLED else 0
 
 
 def wrap_text_by_pixels(
@@ -21,6 +26,7 @@ def wrap_text_by_pixels(
 ) -> list[str]:
     """Wrap text into lines based on rendered pixel width."""
     result_lines = []
+    stroke_width = get_effective_stroke_width()
 
     for paragraph in text.splitlines():
         paragraph = paragraph.strip()
@@ -38,7 +44,7 @@ def wrap_text_by_pixels(
                 (0, 0),
                 test_line,
                 font=font,
-                stroke_width=TEXT_STROKE_WIDTH,
+                stroke_width=stroke_width,
             )
             test_width = bbox[2] - bbox[0]
 
@@ -73,7 +79,7 @@ def get_line_metrics(
         (0, 0),
         line,
         font=font,
-        stroke_width=TEXT_STROKE_WIDTH,
+        stroke_width=get_effective_stroke_width(),
     )
 
     return {

@@ -15,6 +15,8 @@ Pillow, NumPy, FFmpeg, and the `libx264` codec.
 - Architecture: modular package in `uvideo/`
 
 The original monolithic baseline is preserved as Git tag/release `v0.3.0`.
+The `feature/moduling` branch contains the modular refactor without intended
+visual behavior changes.
 
 ## Setup
 

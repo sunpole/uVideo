@@ -5,6 +5,7 @@ from __future__ import annotations
 import logging
 from logging.handlers import RotatingFileHandler
 
+from uvideo.config import LOG_BACKUP_COUNT, LOG_MAX_BYTES
 from uvideo.paths import LOGS_DIR, RENDER_LOG_PATH
 
 
@@ -28,8 +29,8 @@ def setup_logging(level: int = logging.INFO) -> None:
 
     file_handler = RotatingFileHandler(
         RENDER_LOG_PATH,
-        maxBytes=1_000_000,
-        backupCount=3,
+        maxBytes=LOG_MAX_BYTES,
+        backupCount=LOG_BACKUP_COUNT,
         encoding="utf-8",
     )
     file_handler.setLevel(level)

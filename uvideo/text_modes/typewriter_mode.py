@@ -21,6 +21,7 @@ def render_typewriter_text(
     t: float,
     text: str,
     text_font: ImageFont.FreeTypeFont,
+    opacity_multiplier: float = 1.0,
 ) -> None:
     """Render text with a typewriter reveal effect."""
     char_count = int(t * TYPEWRITER_CHARS_PER_SECOND)
@@ -45,4 +46,5 @@ def render_typewriter_text(
         visible_lines,
         text_font,
         center=True,
+        opacity_multiplier=opacity_multiplier,
     )

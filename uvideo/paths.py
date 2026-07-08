@@ -2,16 +2,27 @@
 
 from pathlib import Path
 
+from uvideo.config import (
+    AUDIO_FILE_NAME,
+    BACKGROUND_IMAGE_NAME,
+    BACKGROUND_VIDEO_NAME,
+    LOG_FILE_NAME,
+    OUTPUT_VIDEO_NAME,
+    PREVIEW_OUTPUT_NAME,
+    TEXT_INPUT_NAME,
+)
+
 PROJECT_DIR = Path(__file__).resolve().parent.parent
 
-TEXT_PATH = PROJECT_DIR / "input" / "texts" / "001.txt"
+TEXT_PATH = PROJECT_DIR / "input" / "texts" / TEXT_INPUT_NAME
 
 OUTPUT_DIR = PROJECT_DIR / "output"
-OUTPUT_IMAGE_PATH = OUTPUT_DIR / "preview_frame.png"
-OUTPUT_VIDEO_PATH = OUTPUT_DIR / "uvideo_text_modes.mp4"
+OUTPUT_IMAGE_PATH = OUTPUT_DIR / PREVIEW_OUTPUT_NAME
+OUTPUT_VIDEO_PATH = OUTPUT_DIR / OUTPUT_VIDEO_NAME
 
-BACKGROUND_IMAGE_PATH = PROJECT_DIR / "input" / "backgrounds" / "bg_001.jpg"
-AUDIO_PATH = PROJECT_DIR / "input" / "music" / "music_001.mp3"
+BACKGROUND_IMAGE_PATH = PROJECT_DIR / "input" / "backgrounds" / BACKGROUND_IMAGE_NAME
+BACKGROUND_VIDEO_PATH = PROJECT_DIR / "input" / "backgrounds" / BACKGROUND_VIDEO_NAME
+AUDIO_PATH = PROJECT_DIR / "input" / "music" / AUDIO_FILE_NAME
 
 LOGS_DIR = PROJECT_DIR / "logs"
-RENDER_LOG_PATH = LOGS_DIR / "render.log"
+RENDER_LOG_PATH = LOGS_DIR / LOG_FILE_NAME

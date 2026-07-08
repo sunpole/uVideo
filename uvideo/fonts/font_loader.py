@@ -5,7 +5,7 @@ from pathlib import Path
 
 from PIL import ImageFont
 
-from uvideo.config import DEBUG_LABEL_FONT_SIZE, TEXT_FONT_SIZE
+from uvideo.config import DEBUG_LABEL_FONT_SIZE, TEXT_FONT_CUSTOM_PATH, TEXT_FONT_NAME, TEXT_FONT_SIZE
 from uvideo.constants import FONT_PATHS
 from uvideo.exceptions import AssetNotFoundError
 
@@ -13,14 +13,21 @@ logger = logging.getLogger(__name__)
 
 
 def get_font_path() -> Path:
-    """Return the first available Windows font supported by the project."""
-    for font_path in FONT_PATHS:
+    """Return the configured project font path."""
+    if TEXT_FONT_CUSTOM_PATH:
+        font_path = Path(TEXT_FONT_CUSTOM_PATH)
         if font_path.exists():
-            logger.info("Using font: %s", font_path)
+            logger.info("Using custom font: %s", font_path)
             return font_path
+        raise AssetNotFoundError(f"Custom font not found: {font_path}")
+
+    font_path = FONT_PATHS.get(TEXT_FONT_NAME.lower())
+    if font_path and font_path.exists():
+        logger.info("Using font '%s': %s", TEXT_FONT_NAME, font_path)
+        return font_path
 
     raise AssetNotFoundError(
-        "Не найден шрифт Arial/Calibri/Tahoma в C:/Windows/Fonts"
+        "Font not found. Set TEXT_FONT_NAME to arial/calibri/tahoma or TEXT_FONT_CUSTOM_PATH."
     )
 
 

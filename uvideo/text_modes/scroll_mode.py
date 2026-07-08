@@ -14,6 +14,7 @@ def render_scroll_text(
     lines: list[str],
     total_text_height: int,
     text_font: ImageFont.FreeTypeFont,
+    opacity_multiplier: float = 1.0,
 ) -> None:
     """Render scrolling text for timestamp t."""
     start_y = TEXT_BOX_H + SCROLL_START_OFFSET
@@ -30,4 +31,5 @@ def render_scroll_text(
         text_font,
         top_y=current_y,
         center=False,
+        opacity_multiplier=opacity_multiplier,
     )

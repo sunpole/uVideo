@@ -1,0 +1,13 @@
+{
+  "TEXT_MODE": "static",
+  "TEXT_FONT_SIZE": 70,
+  "TEXT_HORIZONTAL_ALIGN": "center",
+  "TEXT_VERTICAL_ALIGN": "center",
+  "TEXT_COLOR": [255, 255, 255],
+  "BACKGROUND_LAYER_MODE": "color",
+  "BACKGROUND_COLOR": [12, 12, 14],
+  "MIDDLE_LAYER_ENABLED": true,
+  "MIDDLE_LAYER_COLOR": [0, 0, 0],
+  "MIDDLE_LAYER_OPACITY": 0.35,
+  "DEBUG_MODE": false
+}

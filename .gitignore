@@ -5,6 +5,7 @@ __pycache__/
 output/
 logs/
 logs/*.log
+/history/
 *.tmp
 *.zip
 uvideo-v*.zip

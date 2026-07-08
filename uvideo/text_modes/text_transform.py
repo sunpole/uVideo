@@ -1,19 +1,19 @@
 from __future__ import annotations
 
-from uvideo.config import TEXT_TRANSFORM
+from uvideo import config
 
 
 def apply_text_transform(text: str) -> str:
     """Apply the configured text transform without changing the source file."""
-    if TEXT_TRANSFORM == "none":
+    if config.TEXT_TRANSFORM == "none":
         return text
-    if TEXT_TRANSFORM == "upper":
+    if config.TEXT_TRANSFORM == "upper":
         return text.upper()
-    if TEXT_TRANSFORM == "lower":
+    if config.TEXT_TRANSFORM == "lower":
         return text.lower()
-    if TEXT_TRANSFORM == "title":
+    if config.TEXT_TRANSFORM == "title":
         return text.title()
-    if TEXT_TRANSFORM == "sentence":
+    if config.TEXT_TRANSFORM == "sentence":
         return to_sentence_case(text)
 
     return text

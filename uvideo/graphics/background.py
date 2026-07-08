@@ -8,27 +8,11 @@ import numpy as np
 from moviepy import VideoFileClip
 from PIL import Image, ImageEnhance
 
-from uvideo.config import (
-    BACKGROUND_COLOR,
-    BACKGROUND_IMAGE_BRIGHTNESS,
-    BACKGROUND_IMAGE_CONTRAST,
-    BACKGROUND_IMAGE_GAMMA,
-    BACKGROUND_IMAGE_SATURATION,
-    BACKGROUND_LAYER_MODE,
-    BACKGROUND_OPACITY,
-    BACKGROUND_VIDEO_BRIGHTNESS,
-    BACKGROUND_VIDEO_CONTRAST,
-    BACKGROUND_VIDEO_OPACITY,
-    BACKGROUND_VIDEO_SATURATION,
-    BACKGROUND_VIDEO_START,
-    DARK_OVERLAY_OPACITY,
-    VIDEO_H,
-    VIDEO_W,
-)
+from uvideo import config
 from uvideo.constants import SUPPORTED_BACKGROUND_LAYER_MODES
 from uvideo.exceptions import AssetNotFoundError, ConfigError
 from uvideo.graphics.draw_utils import clamp
-from uvideo.paths import BACKGROUND_IMAGE_PATH, BACKGROUND_VIDEO_PATH
+from uvideo.paths import background_image_path, background_video_path
 
 logger = logging.getLogger(__name__)
 
@@ -63,17 +47,17 @@ def create_base_background() -> Image.Image:
 
 def build_background_renderer(duration: float) -> tuple[BackgroundRenderer, CleanupCallback]:
     """Build a background renderer for color, image, or video layer modes."""
-    if BACKGROUND_LAYER_MODE not in SUPPORTED_BACKGROUND_LAYER_MODES:
+    if config.BACKGROUND_LAYER_MODE not in SUPPORTED_BACKGROUND_LAYER_MODES:
         raise ConfigError(
-            f"Unknown BACKGROUND_LAYER_MODE: {BACKGROUND_LAYER_MODE}. "
+            f"Unknown BACKGROUND_LAYER_MODE: {config.BACKGROUND_LAYER_MODE}. "
             f"Allowed: {', '.join(sorted(SUPPORTED_BACKGROUND_LAYER_MODES))}"
         )
 
-    if BACKGROUND_LAYER_MODE == "image":
+    if config.BACKGROUND_LAYER_MODE == "image":
         base = _create_image_background()
         return lambda _t: base.copy(), _noop
 
-    if BACKGROUND_LAYER_MODE == "video":
+    if config.BACKGROUND_LAYER_MODE == "video":
         return _build_video_background_renderer(duration)
 
     base = _create_color_background()
@@ -81,52 +65,54 @@ def build_background_renderer(duration: float) -> tuple[BackgroundRenderer, Clea
 
 
 def _create_color_background() -> Image.Image:
-    img = Image.new("RGB", (VIDEO_W, VIDEO_H), BACKGROUND_COLOR)
-    img = _apply_opacity_over_black(img, BACKGROUND_OPACITY)
+    img = Image.new("RGB", (config.VIDEO_W, config.VIDEO_H), config.BACKGROUND_COLOR)
+    img = _apply_opacity_over_black(img, config.BACKGROUND_OPACITY)
     return _apply_legacy_dark_overlay(img).convert("RGBA")
 
 
 def _create_image_background() -> Image.Image:
-    if not BACKGROUND_IMAGE_PATH.exists():
-        raise AssetNotFoundError(f"Background image not found: {BACKGROUND_IMAGE_PATH}")
+    path = background_image_path()
+    if not path.exists():
+        raise AssetNotFoundError(f"Background image not found: {path}")
 
-    img = Image.open(BACKGROUND_IMAGE_PATH).convert("RGB")
-    img = cover_resize_image(img, VIDEO_W, VIDEO_H)
+    img = Image.open(path).convert("RGB")
+    img = cover_resize_image(img, config.VIDEO_W, config.VIDEO_H)
     img = _enhance_image(
         img,
-        brightness=BACKGROUND_IMAGE_BRIGHTNESS,
-        contrast=BACKGROUND_IMAGE_CONTRAST,
-        saturation=BACKGROUND_IMAGE_SATURATION,
-        gamma=BACKGROUND_IMAGE_GAMMA,
+        brightness=config.BACKGROUND_IMAGE_BRIGHTNESS,
+        contrast=config.BACKGROUND_IMAGE_CONTRAST,
+        saturation=config.BACKGROUND_IMAGE_SATURATION,
+        gamma=config.BACKGROUND_IMAGE_GAMMA,
     )
-    img = _apply_opacity_over_black(img, BACKGROUND_OPACITY)
+    img = _apply_opacity_over_black(img, config.BACKGROUND_OPACITY)
     return _apply_legacy_dark_overlay(img).convert("RGBA")
 
 
 def _build_video_background_renderer(duration: float) -> tuple[BackgroundRenderer, CleanupCallback]:
-    if not BACKGROUND_VIDEO_PATH.exists():
-        raise AssetNotFoundError(f"Background video not found: {BACKGROUND_VIDEO_PATH}")
+    path = background_video_path()
+    if not path.exists():
+        raise AssetNotFoundError(f"Background video not found: {path}")
 
-    clip = VideoFileClip(str(BACKGROUND_VIDEO_PATH), audio=False)
+    clip = VideoFileClip(str(path), audio=False)
     clip_duration = float(clip.duration or duration or 1.0)
-    logger.info("Using video background: %s", BACKGROUND_VIDEO_PATH)
+    logger.info("Using video background: %s", path)
 
     def make_background(t: float) -> Image.Image:
-        source_t = BACKGROUND_VIDEO_START + max(0.0, t)
+        source_t = config.BACKGROUND_VIDEO_START + max(0.0, t)
         if clip_duration > 0:
             source_t = source_t % clip_duration
 
         frame = clip.get_frame(source_t)
         img = Image.fromarray(frame).convert("RGB")
-        img = cover_resize_image(img, VIDEO_W, VIDEO_H)
+        img = cover_resize_image(img, config.VIDEO_W, config.VIDEO_H)
         img = _enhance_image(
             img,
-            brightness=BACKGROUND_VIDEO_BRIGHTNESS,
-            contrast=BACKGROUND_VIDEO_CONTRAST,
-            saturation=BACKGROUND_VIDEO_SATURATION,
+            brightness=config.BACKGROUND_VIDEO_BRIGHTNESS,
+            contrast=config.BACKGROUND_VIDEO_CONTRAST,
+            saturation=config.BACKGROUND_VIDEO_SATURATION,
             gamma=1.0,
         )
-        img = _apply_opacity_over_black(img, BACKGROUND_VIDEO_OPACITY)
+        img = _apply_opacity_over_black(img, config.BACKGROUND_VIDEO_OPACITY)
         return _apply_legacy_dark_overlay(img).convert("RGBA")
 
     return make_background, clip.close
@@ -162,11 +148,11 @@ def _apply_opacity_over_black(img: Image.Image, opacity: float) -> Image.Image:
 
 
 def _apply_legacy_dark_overlay(img: Image.Image) -> Image.Image:
-    if DARK_OVERLAY_OPACITY <= 0:
+    if config.DARK_OVERLAY_OPACITY <= 0:
         return img
 
-    black = Image.new("RGB", (VIDEO_W, VIDEO_H), (0, 0, 0))
-    return Image.blend(img, black, DARK_OVERLAY_OPACITY)
+    black = Image.new("RGB", (config.VIDEO_W, config.VIDEO_H), (0, 0, 0))
+    return Image.blend(img, black, config.DARK_OVERLAY_OPACITY)
 
 
 def _noop() -> None:

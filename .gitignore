@@ -3,9 +3,18 @@ __pycache__/
 *.py[cod]
 
 output/
+logs/
 logs/*.log
 *.tmp
 *.zip
+uvideo-v*.zip
+
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+~$*
 
 .env
 .env.*

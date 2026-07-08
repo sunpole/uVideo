@@ -71,6 +71,13 @@ adds:
 
 See `docs/CONFIG_REFERENCE.md` for the full setting reference.
 
+For a final clean video, set `DEBUG_MODE = False` in `uvideo/config.py`.
+For a preview-only run, set `RENDER_MODE = "preview"` and choose
+`PREVIEW_SECOND`.
+
+v0.5.0 is still a local single-project renderer. It does not include batch
+rendering, a GUI, EXE packaging, or Android export.
+
 ## Defaults
 
 The default visual baseline stays intentionally close to v0.4.0:

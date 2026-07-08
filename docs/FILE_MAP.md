@@ -81,5 +81,6 @@
 - `docs/FILE_MAP.md` - this file map.
 
 Local task documents such as `docs/02_CODEX_WORK.md`,
-`docs/03_CODEX_WORK.md`, and `docs/04_CODEX_WORK.md` are excluded locally and
-are not intended for the public repository.
+`docs/03_CODEX_WORK.md`, `docs/04_CODEX_WORK.md`, `docs/05_CODEX_WORK.md`,
+and `docs/06_CODEX_WORK.md` are excluded locally and are not intended for the
+public repository.

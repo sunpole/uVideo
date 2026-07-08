@@ -9,6 +9,8 @@ is `feature/central-config-layers-preview`, created from `main` after the
 `v0.4.0` modular baseline release.
 
 This branch prepares v0.5.0. It is not merged into `main`.
+v0.5.0 remains a local single-project renderer; batch rendering, GUI, EXE
+packaging, and Android export are outside this PR.
 
 ## Version Baselines
 
@@ -69,5 +71,5 @@ With `RENDER_MODE = "preview"` or `"both"`:
 ## Git Hygiene
 
 The public repository excludes runtime outputs, logs, caches, virtual
-environment files, release archives, and local task documents. `docs/04_CODEX_WORK.md`
-is local-only and is not part of this PR.
+environment files, release archives, and local task documents such as
+`docs/04_CODEX_WORK.md`, `docs/05_CODEX_WORK.md`, and `docs/06_CODEX_WORK.md`.

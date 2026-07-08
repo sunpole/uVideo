@@ -84,6 +84,9 @@ lines fall back to left alignment inside the text box.
 - `SAFE_FRAMES` - safe-zone rectangles.
 - `TEXT_BOX_DEBUG_*` and `DEBUG_LABEL_*` - debug styling.
 
+Set `DEBUG_MODE = False` before rendering a final clean video without safe
+frames and text-box guides.
+
 ## Background Layer
 
 - `BACKGROUND_LAYER_MODE` - `color`, `image`, or `video`.
@@ -153,3 +156,8 @@ warning and continues.
 `uvideo/config_validation.py` checks supported modes, positive dimensions and
 FPS, duration/fade ranges, opacity ranges, font config, codec, bitrate, and
 asset existence for enabled image/video/audio modes before rendering starts.
+
+## Current Limits
+
+v0.5.0 is a local single-project renderer. It does not provide batch rendering,
+a GUI, EXE packaging, or Android export.

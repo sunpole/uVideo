@@ -1,14 +1,14 @@
 """Central user configuration for uVideo.
 
-Edit this file to tune the generated video. Constants use uppercase names so
-they are easy to find and safe to import from renderer modules.
+Edit this file to tune generated videos. Constants use uppercase names so they
+are easy to find from docs and safe to import from renderer modules.
 """
 
 # ============================================================
 # 1. Project / run mode
 # ============================================================
 
-PROJECT_VERSION = "0.5.0"
+PROJECT_VERSION = "0.6.0"
 
 # "video"   - render only MP4
 # "preview" - render only one PNG frame at PREVIEW_SECOND
@@ -17,7 +17,38 @@ RENDER_MODE = "video"
 
 
 # ============================================================
-# 2. Video output
+# 2. Batch render
+# ============================================================
+
+BATCH_MODE = False
+BATCH_INPUT_DIR_NAME = "texts"
+BATCH_OUTPUT_NAME_PATTERN = "video_{index:03d}_{slug}.mp4"
+BATCH_SKIP_EMPTY_TEXTS = True
+BATCH_CONTINUE_ON_ERROR = True
+BATCH_SAVE_INDIVIDUAL_PREVIEWS = True
+BATCH_PREVIEW_NAME_PATTERN = "preview_{index:03d}_{slug}.png"
+
+
+# ============================================================
+# 3. Templates
+# ============================================================
+
+USE_TEMPLATE = False
+TEMPLATE_NAME = "simple_dark"
+TEMPLATES_DIR_NAME = "templates"
+
+
+# ============================================================
+# 4. History
+# ============================================================
+
+HISTORY_ENABLED = True
+HISTORY_DIR_NAME = "history"
+HISTORY_FILE_NAME = "render_history.jsonl"
+
+
+# ============================================================
+# 5. Video output
 # ============================================================
 
 VIDEO_W = 1080
@@ -26,7 +57,7 @@ OUTPUT_VIDEO_NAME = "uvideo_text_modes.mp4"
 
 
 # ============================================================
-# 3. Preview
+# 6. Preview
 # ============================================================
 
 PREVIEW_SECOND = 0.0
@@ -34,7 +65,7 @@ PREVIEW_OUTPUT_NAME = "preview_frame.png"
 
 
 # ============================================================
-# 4. Render mode / duration
+# 7. Render mode / duration
 # ============================================================
 
 AUTO_DURATION = True
@@ -44,14 +75,14 @@ MAX_DURATION = 60
 
 
 # ============================================================
-# 5. Text source
+# 8. Text source
 # ============================================================
 
 TEXT_INPUT_NAME = "001.txt"
 
 
 # ============================================================
-# 6. Text mode
+# 9. Text mode
 # ============================================================
 
 # "static", "pages", "scroll", "typewriter"
@@ -75,7 +106,7 @@ TYPEWRITER_CURSOR = "|"
 
 
 # ============================================================
-# 7. Text transform
+# 10. Text transform
 # ============================================================
 
 # "none", "upper", "lower", "title", "sentence"
@@ -83,7 +114,7 @@ TEXT_TRANSFORM = "none"
 
 
 # ============================================================
-# 8. Text layout
+# 11. Text layout
 # ============================================================
 
 # "left", "center", "right", "justify"
@@ -94,7 +125,7 @@ TEXT_VERTICAL_ALIGN = "center"
 
 
 # ============================================================
-# 9. Text style
+# 12. Text style
 # ============================================================
 
 TEXT_FONT_SIZE = 62
@@ -112,7 +143,7 @@ TEXT_STROKE_WIDTH = 2
 
 
 # ============================================================
-# 10. Text box
+# 13. Text box
 # ============================================================
 
 TEXT_BOX_X = 140
@@ -124,7 +155,7 @@ TEXT_PADDING_Y = 45
 
 
 # ============================================================
-# 11. Safe frames / debug
+# 14. Safe frames / debug
 # ============================================================
 
 DEBUG_MODE = True
@@ -152,7 +183,7 @@ TEXT_BOX_DEBUG_GAP = 14
 
 
 # ============================================================
-# 12. Background layer
+# 15. Background layer
 # ============================================================
 
 # "color", "image", "video"
@@ -180,7 +211,7 @@ DARK_OVERLAY_OPACITY = 0.0
 
 
 # ============================================================
-# 13. Middle overlay layer
+# 16. Middle overlay layer
 # ============================================================
 
 MIDDLE_LAYER_ENABLED = False
@@ -194,14 +225,14 @@ MIDDLE_LAYER_H = VIDEO_H
 
 
 # ============================================================
-# 14. Text layer
+# 17. Text layer
 # ============================================================
 
 TEXT_LAYER_ENABLED = True
 
 
 # ============================================================
-# 15. Fade effects
+# 18. Fade effects
 # ============================================================
 
 VIDEO_FADE_IN_SECONDS = 0.0
@@ -212,20 +243,38 @@ TEXT_FADE_OUT_SECONDS = 0.0
 
 AUDIO_FADE_IN_SECONDS = 0.0
 AUDIO_FADE_OUT_SECONDS = 1.0
+OUTPUT_AUDIO_FADE_IN_SECONDS = 0.0
+OUTPUT_AUDIO_FADE_OUT_SECONDS = 1.0
 
 
 # ============================================================
-# 16. Audio
+# 19. Audio
 # ============================================================
 
 USE_AUDIO = False
 AUDIO_FILE_NAME = "music_001.mp3"
 AUDIO_VOLUME = 0.5
 AUDIO_LOOP_IF_SHORT = True
+AUDIO_CUT_IF_LONG = True
+
+# "mute", "source", "external", "mix"
+BACKGROUND_VIDEO_AUDIO_MODE = "mute"
+BACKGROUND_VIDEO_AUDIO_VOLUME = 0.4
+EXTERNAL_AUDIO_VOLUME = 0.5
 
 
 # ============================================================
-# 17. Quality / encoding
+# 20. Subtitles
+# ============================================================
+
+SUBTITLES_ENABLED = False
+SUBTITLES_FORMAT = "srt"
+SUBTITLES_OUTPUT_NAME_PATTERN = "subtitles_{index:03d}_{slug}.srt"
+SUBTITLES_MODE = "pages"
+
+
+# ============================================================
+# 21. Quality / encoding
 # ============================================================
 
 FPS = 24
@@ -234,7 +283,7 @@ VIDEO_BITRATE = "8000k"
 
 
 # ============================================================
-# 18. Logging
+# 22. Logging
 # ============================================================
 
 LOG_FILE_NAME = "render.log"

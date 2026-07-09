@@ -1,21 +1,19 @@
 # uVideo / Video Factory
 
 uVideo is a local Python project for generating vertical 1080x1920 videos from
-text. It renders one text file into MP4 using MoviePy v2 style, Pillow, NumPy,
-FFmpeg, and the `libx264` codec.
+text. It uses MoviePy v2 style, Pillow, NumPy, FFmpeg, and the `libx264` codec.
 
 ## Current Version
 
-- Development version: `0.5.0`
-- Stable modular baseline release: `v0.4.0`
-- Original monolith baseline release: `v0.3.0`
+- Development version: `0.6.0`
+- Latest release baseline: `v0.5.0`
 - Architecture: modular package in `uvideo/`
 - User configuration: `uvideo/config.py`
-- Config validation: `uvideo/config_validation.py`
 - Python: 3.13.14
+- MoviePy requirement pin: 2.2.1
 - NumPy: 2.2.6
 - Pillow: 11.3.0
-- MoviePy requirement pin: 2.2.1
+- python-dotenv: 1.2.2
 - Codec: `libx264`
 - NVENC: intentionally unused
 
@@ -40,58 +38,71 @@ from uvideo.render.video_writer import render_video
 
 ## Outputs
 
-Default `RENDER_MODE = "video"` writes:
+Single mode writes:
 
 - `output/uvideo_text_modes.mp4`
 - `logs/render.log`
+- `history/render_history.jsonl` when `HISTORY_ENABLED=True`
 
-When `RENDER_MODE` is `"preview"` or `"both"`, uVideo also writes:
+Preview output is written when `RENDER_MODE` is `"preview"` or `"both"`:
 
 - `output/preview_frame.png`
 
-Runtime outputs, logs, caches, virtual environments, and release archives are
-excluded from git.
+Batch mode writes videos and previews from configured patterns:
+
+- `output/video_{index:03d}_{slug}.mp4`
+- `output/preview_{index:03d}_{slug}.png`
+
+SRT export writes:
+
+- `output/subtitles_{index:03d}_{slug}.srt`
 
 ## Configuration
 
-Edit `uvideo/config.py` to change render behavior. The v0.5.0 configuration
-adds:
+Edit `uvideo/config.py` to change render behavior. v0.6.0 adds:
 
-- render modes: `video`, `preview`, `both`
-- preview second and preview output filename
-- text transform: `none`, `upper`, `lower`, `title`, `sentence`
-- horizontal alignment: `left`, `center`, `right`, `justify`
-- vertical alignment: `top`, `center`, `bottom`
-- text opacity, stroke enable, stroke opacity
-- background layer modes: `color`, `image`, `video`
-- middle solid overlay layer
-- video/text/audio fade settings
-- audio loop and fade behavior
-- encoding and rotating log settings
+- batch render from `input/texts/*.txt`
+- sequential render queue
+- JSON templates from `templates/`
+- JSONL render history
+- background-video/external audio routing
+- preview/video/both render modes
+- text transform, alignment, opacity, stroke opacity
+- middle overlay layer
+- SRT subtitle export
 
-See `docs/CONFIG_REFERENCE.md` for the full setting reference.
+For a final clean video, set `DEBUG_MODE = False`.
 
-For a final clean video, set `DEBUG_MODE = False` in `uvideo/config.py`.
-For a preview-only run, set `RENDER_MODE = "preview"` and choose
-`PREVIEW_SECOND`.
+Useful docs:
 
-v0.5.0 is still a local single-project renderer. It does not include batch
-rendering, a GUI, EXE packaging, or Android export.
+- `docs/CONFIG_REFERENCE.md`
+- `docs/BATCH_RENDER.md`
+- `docs/TEMPLATES.md`
+- `docs/HISTORY.md`
+- `docs/SUBTITLES.md`
+- `docs/AUDIO.md`
+- `docs/GUI_PLAN.md`
 
 ## Defaults
 
-The default visual baseline stays intentionally close to v0.4.0:
+The default visual behavior stays close to v0.5.0:
 
+- `BATCH_MODE = False`
+- `USE_TEMPLATE = False`
+- `SUBTITLES_ENABLED = False`
+- `BACKGROUND_VIDEO_AUDIO_MODE = "mute"`
 - `TEXT_MODE = "scroll"`
 - `DEBUG_MODE = True`
 - `VIDEO_W = 1080`
 - `VIDEO_H = 1920`
 - `FPS = 24`
 - `VIDEO_CODEC = "libx264"`
-- `BACKGROUND_LAYER_MODE = "color"`
-- `BACKGROUND_COLOR = (10, 10, 10)`
-- `MIDDLE_LAYER_ENABLED = False`, so the default output remains pixel-compatible
-  with the modular baseline.
+
+## Current Limits
+
+v0.6.0 is still a local config-driven renderer. It does not include GUI, EXE
+packaging, Android export, asynchronous queues, speech recognition, burned-in
+subtitles, or autopublishing.
 
 ## License
 

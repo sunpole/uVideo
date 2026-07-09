@@ -1,0 +1,9 @@
+{
+  "TEXT_MODE": "scroll",
+  "TEXT_FONT_SIZE": 62,
+  "TEXT_COLOR": [255, 255, 255],
+  "BACKGROUND_LAYER_MODE": "color",
+  "BACKGROUND_COLOR": [10, 10, 10],
+  "MIDDLE_LAYER_ENABLED": false,
+  "DEBUG_MODE": false
+}

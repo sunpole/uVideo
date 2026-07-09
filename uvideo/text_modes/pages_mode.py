@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from PIL import Image, ImageFont
 
-from uvideo.config import PAGE_SECONDS
+from uvideo import config
 from uvideo.graphics.text_draw import draw_page_number, draw_text_lines_in_box
 
 
@@ -17,7 +17,7 @@ def render_pages_text(
     """Render the current text page for timestamp t."""
     total_pages = max(1, len(pages))
 
-    page_index = int(t // PAGE_SECONDS)
+    page_index = int(t // config.PAGE_SECONDS)
     page_index = min(page_index, total_pages - 1)
 
     draw_text_lines_in_box(

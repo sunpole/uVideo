@@ -5,7 +5,7 @@ from collections.abc import Callable
 import numpy as np
 from PIL import ImageFont
 
-from uvideo.config import TEXT_FADE_IN_SECONDS, TEXT_FADE_OUT_SECONDS, TEXT_LAYER_ENABLED, TEXT_MODE
+from uvideo import config
 from uvideo.constants import SUPPORTED_TEXT_MODES
 from uvideo.exceptions import ConfigError
 from uvideo.graphics.background import build_background_renderer
@@ -34,12 +34,12 @@ def build_frame_renderer(
         apply_middle_layer(img)
         draw_debug_layout(img, label_font)
 
-        if TEXT_LAYER_ENABLED:
+        if config.TEXT_LAYER_ENABLED:
             opacity_multiplier = get_text_fade_multiplier(
                 t,
                 duration,
-                TEXT_FADE_IN_SECONDS,
-                TEXT_FADE_OUT_SECONDS,
+                config.TEXT_FADE_IN_SECONDS,
+                config.TEXT_FADE_OUT_SECONDS,
             )
             _render_text_layer(
                 img,
@@ -70,7 +70,7 @@ def _render_text_layer(
     text_data: TextData,
     opacity_multiplier: float,
 ) -> None:
-    if TEXT_MODE == "static":
+    if config.TEXT_MODE == "static":
         render_static_text(
             img,
             text_data["lines"],
@@ -78,7 +78,7 @@ def _render_text_layer(
             opacity_multiplier=opacity_multiplier,
         )
 
-    elif TEXT_MODE == "pages":
+    elif config.TEXT_MODE == "pages":
         render_pages_text(
             img,
             t,
@@ -88,7 +88,7 @@ def _render_text_layer(
             opacity_multiplier=opacity_multiplier,
         )
 
-    elif TEXT_MODE == "scroll":
+    elif config.TEXT_MODE == "scroll":
         render_scroll_text(
             img,
             t,
@@ -99,7 +99,7 @@ def _render_text_layer(
             opacity_multiplier=opacity_multiplier,
         )
 
-    elif TEXT_MODE == "typewriter":
+    elif config.TEXT_MODE == "typewriter":
         render_typewriter_text(
             img,
             t,
@@ -110,5 +110,5 @@ def _render_text_layer(
 
     else:
         raise ConfigError(
-            f"Unknown TEXT_MODE: {TEXT_MODE}. Allowed: {', '.join(sorted(SUPPORTED_TEXT_MODES))}"
+            f"Unknown TEXT_MODE: {config.TEXT_MODE}. Allowed: {', '.join(sorted(SUPPORTED_TEXT_MODES))}"
         )

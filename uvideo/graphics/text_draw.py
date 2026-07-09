@@ -2,23 +2,7 @@ from __future__ import annotations
 
 from PIL import Image, ImageDraw, ImageFont
 
-from uvideo.config import (
-    SHOW_PAGE_NUMBER,
-    TEXT_BOX_H,
-    TEXT_BOX_W,
-    TEXT_BOX_X,
-    TEXT_BOX_Y,
-    TEXT_COLOR,
-    TEXT_HORIZONTAL_ALIGN,
-    TEXT_LINE_GAP,
-    TEXT_OPACITY,
-    TEXT_PADDING_X,
-    TEXT_PADDING_Y,
-    TEXT_STROKE_COLOR,
-    TEXT_STROKE_OPACITY,
-    TEXT_VERTICAL_ALIGN,
-    VIDEO_W,
-)
+from uvideo import config
 from uvideo.graphics.text_wrap import get_effective_stroke_width, get_lines_layout
 
 
@@ -31,22 +15,22 @@ def draw_text_lines_in_box(
     opacity_multiplier: float = 1.0,
 ) -> None:
     """Draw text lines inside the configured text box."""
-    box_layer = Image.new("RGBA", (TEXT_BOX_W, TEXT_BOX_H), (0, 0, 0, 0))
+    box_layer = Image.new("RGBA", (config.TEXT_BOX_W, config.TEXT_BOX_H), (0, 0, 0, 0))
     box_draw = ImageDraw.Draw(box_layer)
 
     metrics, total_text_height = get_lines_layout(box_draw, lines, font)
 
     if not center:
-        current_y = top_y if top_y is not None else TEXT_PADDING_Y
-    elif TEXT_VERTICAL_ALIGN == "top":
-        current_y = TEXT_PADDING_Y
-    elif TEXT_VERTICAL_ALIGN == "bottom":
-        current_y = TEXT_BOX_H - TEXT_PADDING_Y - total_text_height
+        current_y = top_y if top_y is not None else config.TEXT_PADDING_Y
+    elif config.TEXT_VERTICAL_ALIGN == "top":
+        current_y = config.TEXT_PADDING_Y
+    elif config.TEXT_VERTICAL_ALIGN == "bottom":
+        current_y = config.TEXT_BOX_H - config.TEXT_PADDING_Y - total_text_height
     else:
-        current_y = (TEXT_BOX_H - total_text_height) / 2
+        current_y = (config.TEXT_BOX_H - total_text_height) / 2
 
-    text_alpha = int(255 * _clamp_opacity(TEXT_OPACITY * opacity_multiplier))
-    stroke_alpha = int(255 * _clamp_opacity(TEXT_STROKE_OPACITY * opacity_multiplier))
+    text_alpha = int(255 * _clamp_opacity(config.TEXT_OPACITY * opacity_multiplier))
+    stroke_alpha = int(255 * _clamp_opacity(config.TEXT_STROKE_OPACITY * opacity_multiplier))
     stroke_width = get_effective_stroke_width()
 
     for line, item in zip(lines, metrics):
@@ -59,7 +43,7 @@ def draw_text_lines_in_box(
             draw_x = x - bbox[0]
             draw_y = current_y - bbox[1]
 
-            if TEXT_HORIZONTAL_ALIGN == "justify" and " " in line.strip():
+            if config.TEXT_HORIZONTAL_ALIGN == "justify" and " " in line.strip():
                 _draw_justified_line(
                     box_draw,
                     line,
@@ -74,16 +58,16 @@ def draw_text_lines_in_box(
                     (draw_x, draw_y),
                     line,
                     font=font,
-                    fill=(*TEXT_COLOR, text_alpha),
+                    fill=(*config.TEXT_COLOR, text_alpha),
                     stroke_width=stroke_width,
-                    stroke_fill=(*TEXT_STROKE_COLOR, stroke_alpha),
+                    stroke_fill=(*config.TEXT_STROKE_COLOR, stroke_alpha),
                 )
 
-            current_y += line_h + TEXT_LINE_GAP
+            current_y += line_h + config.TEXT_LINE_GAP
         else:
-            current_y += item["height"] + TEXT_LINE_GAP
+            current_y += item["height"] + config.TEXT_LINE_GAP
 
-    base_img.alpha_composite(box_layer, (TEXT_BOX_X, TEXT_BOX_Y))
+    base_img.alpha_composite(box_layer, (config.TEXT_BOX_X, config.TEXT_BOX_Y))
 
 
 def draw_page_number(
@@ -93,7 +77,7 @@ def draw_page_number(
     label_font: ImageFont.FreeTypeFont,
 ) -> None:
     """Draw a page indicator under the text box."""
-    if not SHOW_PAGE_NUMBER:
+    if not config.SHOW_PAGE_NUMBER:
         return
 
     draw = ImageDraw.Draw(img)
@@ -102,25 +86,20 @@ def draw_page_number(
     bbox = draw.textbbox((0, 0), text, font=label_font)
     text_w = bbox[2] - bbox[0]
 
-    x = (VIDEO_W - text_w) / 2
-    y = TEXT_BOX_Y + TEXT_BOX_H + 34
+    x = (config.VIDEO_W - text_w) / 2
+    y = config.TEXT_BOX_Y + config.TEXT_BOX_H + 34
 
-    draw.text(
-        (x, y),
-        text,
-        font=label_font,
-        fill=(180, 180, 180),
-    )
+    draw.text((x, y), text, font=label_font, fill=(180, 180, 180))
 
 
 def _line_x(line: str, line_w: int) -> float:
-    if TEXT_HORIZONTAL_ALIGN == "left":
-        return TEXT_PADDING_X
-    if TEXT_HORIZONTAL_ALIGN == "right":
-        return TEXT_BOX_W - TEXT_PADDING_X - line_w
-    if TEXT_HORIZONTAL_ALIGN == "justify" and " " in line.strip():
-        return TEXT_PADDING_X
-    return (TEXT_BOX_W - line_w) / 2
+    if config.TEXT_HORIZONTAL_ALIGN == "left":
+        return config.TEXT_PADDING_X
+    if config.TEXT_HORIZONTAL_ALIGN == "right":
+        return config.TEXT_BOX_W - config.TEXT_PADDING_X - line_w
+    if config.TEXT_HORIZONTAL_ALIGN == "justify" and " " in line.strip():
+        return config.TEXT_PADDING_X
+    return (config.TEXT_BOX_W - line_w) / 2
 
 
 def _draw_justified_line(
@@ -135,16 +114,16 @@ def _draw_justified_line(
     words = line.split()
     if len(words) <= 1:
         draw.text(
-            (TEXT_PADDING_X, y),
+            (config.TEXT_PADDING_X, y),
             line,
             font=font,
-            fill=(*TEXT_COLOR, text_alpha),
+            fill=(*config.TEXT_COLOR, text_alpha),
             stroke_width=stroke_width,
-            stroke_fill=(*TEXT_STROKE_COLOR, stroke_alpha),
+            stroke_fill=(*config.TEXT_STROKE_COLOR, stroke_alpha),
         )
         return
 
-    available_width = TEXT_BOX_W - TEXT_PADDING_X * 2
+    available_width = config.TEXT_BOX_W - config.TEXT_PADDING_X * 2
     word_widths = []
     for word in words:
         bbox = draw.textbbox((0, 0), word, font=font, stroke_width=stroke_width)
@@ -154,15 +133,15 @@ def _draw_justified_line(
     gap_count = len(words) - 1
     space_width = max(0, (available_width - total_words_width) / gap_count)
 
-    x = TEXT_PADDING_X
+    x = config.TEXT_PADDING_X
     for word, word_w in zip(words, word_widths):
         draw.text(
             (x, y),
             word,
             font=font,
-            fill=(*TEXT_COLOR, text_alpha),
+            fill=(*config.TEXT_COLOR, text_alpha),
             stroke_width=stroke_width,
-            stroke_fill=(*TEXT_STROKE_COLOR, stroke_alpha),
+            stroke_fill=(*config.TEXT_STROKE_COLOR, stroke_alpha),
         )
         x += word_w + space_width
 

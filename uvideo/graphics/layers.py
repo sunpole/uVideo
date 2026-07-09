@@ -2,47 +2,40 @@ from __future__ import annotations
 
 from PIL import Image
 
-from uvideo.config import (
-    MIDDLE_LAYER_COLOR,
-    MIDDLE_LAYER_ENABLED,
-    MIDDLE_LAYER_H,
-    MIDDLE_LAYER_MODE,
-    MIDDLE_LAYER_OPACITY,
-    MIDDLE_LAYER_W,
-    MIDDLE_LAYER_X,
-    MIDDLE_LAYER_Y,
-    VIDEO_FADE_IN_SECONDS,
-    VIDEO_FADE_OUT_SECONDS,
-)
+from uvideo import config
 from uvideo.exceptions import ConfigError
 from uvideo.graphics.draw_utils import clamp
 
 
 def apply_middle_layer(img: Image.Image) -> None:
     """Composite the configured middle layer between background and text."""
-    if not MIDDLE_LAYER_ENABLED:
+    if not config.MIDDLE_LAYER_ENABLED:
         return
 
-    if MIDDLE_LAYER_MODE != "solid":
-        raise ConfigError(f"Unsupported MIDDLE_LAYER_MODE: {MIDDLE_LAYER_MODE}")
+    if config.MIDDLE_LAYER_MODE != "solid":
+        raise ConfigError(f"Unsupported MIDDLE_LAYER_MODE: {config.MIDDLE_LAYER_MODE}")
 
-    alpha = int(255 * MIDDLE_LAYER_OPACITY)
-    layer = Image.new("RGBA", (MIDDLE_LAYER_W, MIDDLE_LAYER_H), (*MIDDLE_LAYER_COLOR, alpha))
-    img.alpha_composite(layer, (MIDDLE_LAYER_X, MIDDLE_LAYER_Y))
+    alpha = int(255 * config.MIDDLE_LAYER_OPACITY)
+    layer = Image.new(
+        "RGBA",
+        (config.MIDDLE_LAYER_W, config.MIDDLE_LAYER_H),
+        (*config.MIDDLE_LAYER_COLOR, alpha),
+    )
+    img.alpha_composite(layer, (config.MIDDLE_LAYER_X, config.MIDDLE_LAYER_Y))
 
 
 def get_video_fade_multiplier(t: float, duration: float) -> float:
     """Return brightness multiplier for whole-frame fade in/out."""
     multiplier = 1.0
 
-    if VIDEO_FADE_IN_SECONDS > 0 and t < VIDEO_FADE_IN_SECONDS:
-        multiplier = min(multiplier, t / VIDEO_FADE_IN_SECONDS)
+    if config.VIDEO_FADE_IN_SECONDS > 0 and t < config.VIDEO_FADE_IN_SECONDS:
+        multiplier = min(multiplier, t / config.VIDEO_FADE_IN_SECONDS)
 
-    if VIDEO_FADE_OUT_SECONDS > 0:
-        fade_start = max(0.0, duration - VIDEO_FADE_OUT_SECONDS)
+    if config.VIDEO_FADE_OUT_SECONDS > 0:
+        fade_start = max(0.0, duration - config.VIDEO_FADE_OUT_SECONDS)
         if t > fade_start:
             remaining = max(0.0, duration - t)
-            multiplier = min(multiplier, remaining / VIDEO_FADE_OUT_SECONDS)
+            multiplier = min(multiplier, remaining / config.VIDEO_FADE_OUT_SECONDS)
 
     return clamp(multiplier, 0.0, 1.0)
 
